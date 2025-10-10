@@ -1,0 +1,5 @@
+Django
+pillow
+django-crispy-forms
+django-filter
+reportlab

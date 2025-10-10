@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1 class="mb-4">Фильмы</h1>
+
+<!-- Поиск и фильтрация -->
+<form method="get" class="row g-2 mb-4">
+  <div class="col-md-4">
+    <input type="text" name="q" value="{{ request.GET.q }}" class="form-control" placeholder="Поиск по названию...">
+  </div>
+  <div class="col-md-3">
+    <select name="genre" class="form-select">
+      <option value="">Все жанры</option>
+      {% for genre in genres %}
+        <option value="{{ genre.id }}" {% if request.GET.genre == genre.id|stringformat:"s" %}selected{% endif %}>
+          {{ genre.name }}
+        </option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-md-2">
+    <button type="submit" class="btn btn-primary w-100">Фильтровать</button>
+  </div>
+</form>
+
+<!-- Список фильмов -->
+<div class="list-group">
+  {% for film in object_list %}
+    <div class="list-group-item d-flex align-items-center">
+      {% if film.poster %}
+        <img src="{{ film.poster.url }}" alt="{{ film.russian_title }}"
+             class="me-3 rounded"
+             style="width:80px; height:120px; object-fit:cover;">
+      {% else %}
+        <img src="/static/img/no-poster.png" alt="Нет постера"
+             class="me-3 rounded"
+             style="width:80px; height:120px; object-fit:cover;">
+      {% endif %}
+
+      <div class="flex-grow-1">
+        <h5 class="mb-1">
+          <a href="{{ film.get_absolute_url }}" class="text-decoration-none text-dark">
+            {{ film.russian_title }}
+          </a>
+        </h5>
+        <p class="mb-1 text-muted small">
+          {{ film.release_date }}{% if film.genres.all %} •
+          {{ film.genres.all|join:", " }}{% endif %}
+        </p>
+      </div>
+    </div>
+  {% empty %}
+    <p class="text-muted">Фильмы не найдены.</p>
+  {% endfor %}
+</div>
+{% endblock %}

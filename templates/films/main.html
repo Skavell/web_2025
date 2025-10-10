@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row">
+  <!-- Левая часть -->
+  <div class="col-md-8">
+    <h1 class="mb-4">Главная</h1>
+
+    <!-- Топ по рецензиям -->
+    <section class="mb-5">
+      <h3 class="mb-3">Топ по рецензиям</h3>
+      <div class="list-group">
+        {% for film in top_by_reviews %}
+          <div class="list-group-item d-flex align-items-center">
+            {% if film.poster %}
+              <img src="{{ film.poster.url }}" alt="{{ film.russian_title }}"
+                   class="me-3 rounded"
+                   style="width:80px; height:120px; object-fit:cover;">
+            {% else %}
+              <img src="/static/img/no-poster.png" alt="Нет постера"
+                   class="me-3 rounded"
+                   style="width:80px; height:120px; object-fit:cover;">
+            {% endif %}
+
+            <div class="flex-grow-1">
+              <h5 class="mb-1">
+                <a href="{{ film.get_absolute_url }}" class="text-decoration-none text-dark">
+                  {{ film.russian_title }}
+                </a>
+              </h5>
+              <p class="mb-1 text-muted small">
+                {{ film.release_date }}{% if film.genres.all %} •
+                {{ film.genres.all|join:", " }}{% endif %}
+              </p>
+            </div>
+
+            <span class="badge bg-primary rounded-pill ms-auto">
+              {{ film.num_reviews }}
+            </span>
+          </div>
+        {% endfor %}
+      </div>
+    </section>
+  </div>
+
+  <!-- Правая часть -->
+  <div class="col-md-4">
+    <div class="sticky-top" style="top: 80px;"> <!-- Фиксируем блок при скролле -->
+      <h3 class="mb-3">Предстоящие релизы</h3>
+      <div class="list-group small">
+        {% for film in upcoming %}
+          <div class="list-group-item d-flex align-items-center">
+            {% if film.poster %}
+              <img src="{{ film.poster.url }}" alt="{{ film.russian_title }}"
+                   class="me-3 rounded"
+                   style="width:50px; height:75px; object-fit:cover;">
+            {% else %}
+              <img src="/static/img/no-poster.png" alt="Нет постера"
+                   class="me-3 rounded"
+                   style="width:50px; height:75px; object-fit:cover;">
+            {% endif %}
+            <div>
+              <a href="{{ film.get_absolute_url }}" class="text-decoration-none text-dark">
+                <strong>{{ film.russian_title }}</strong>
+              </a><br>
+              <small class="text-muted">{{ film.release_date }}</small>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

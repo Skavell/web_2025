@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+
+{% block title %}Удалить отзыв - Кинотека{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="alert alert-danger" role="alert">
+                <h4 class="alert-heading">
+                    <i class="fas fa-exclamation-triangle"></i> Удалить отзыв?
+                </h4>
+                <p>Вы уверены, что хотите удалить этот отзыв? Это действие нельзя отменить.</p>
+                <hr>
+                <p class="mb-0">Отзыв: <strong>{{ object.film.russian_title }}</strong></p>
+            </div>
+
+            <div class="d-grid gap-2 d-sm-flex justify-content-sm-center">
+                <a href="{% url 'films:film_detail' object.film.slug %}" class="btn btn-secondary-custom btn-lg">
+                    <i class="fas fa-times"></i> Отмена
+                </a>
+                <form method="post" style="display: inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger btn-lg">
+                        <i class="fas fa-trash"></i> Удалить отзыв
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

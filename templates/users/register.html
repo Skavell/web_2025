@@ -1,0 +1,124 @@
+{% extends 'base.html' %}
+
+{% block title %}Регистрация - Кинотека{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-5">
+    <div class="row justify-content-center align-items-center" style="min-height: 60vh;">
+        <div class="col-lg-5">
+            <div class="widget">
+                <div style="text-align: center; margin-bottom: 40px;">
+                    <h1 style="font-size: 2.5rem; font-weight: 900; background: linear-gradient(90deg, #e50914, #f5b800);
+                               -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+                               margin-bottom: 10px;">
+                        КИНОТЕКА
+                    </h1>
+                    <p style="color: #808080; font-size: 1.1rem;">Присоединяйтесь к нам</p>
+                </div>
+
+                <form method="post" novalidate>
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger mb-4">
+                            <i class="fas fa-exclamation-circle"></i>
+                            {% for error in form.non_field_errors %}
+                                <p style="margin: 0;">{{ error }}</p>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+
+                    <!-- USERNAME -->
+                    <div class="mb-3">
+                        <label for="id_username" class="form-label" style="font-weight: 600;">
+                            <i class="fas fa-user"></i> Имя пользователя
+                        </label>
+                        <input type="text" name="username" id="id_username" class="form-control" required
+                               style="background: rgba(255,255,255,0.05); border-color: rgba(229, 9, 20, 0.3); color: #fff; padding: 10px 12px;">
+                        {% if form.username.errors %}
+                            <div class="alert alert-danger mt-2 mb-0 small">{{ form.username.errors }}</div>
+                        {% endif %}
+                        <small class="text-muted">Только буквы, цифры и символы @/./+/-/_</small>
+                    </div>
+
+                    <!-- EMAIL -->
+                    <div class="mb-3">
+                        <label for="id_email" class="form-label" style="font-weight: 600;">
+                            <i class="fas fa-envelope"></i> Email
+                        </label>
+                        <input type="email" name="email" id="id_email" class="form-control"
+                               style="background: rgba(255,255,255,0.05); border-color: rgba(229, 9, 20, 0.3); color: #fff; padding: 10px 12px;">
+                        {% if form.email.errors %}
+                            <div class="alert alert-danger mt-2 mb-0 small">{{ form.email.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <!-- PASSWORD1 -->
+                    <div class="mb-3">
+                        <label for="id_password1" class="form-label" style="font-weight: 600;">
+                            <i class="fas fa-lock"></i> Пароль
+                        </label>
+                        <input type="password" name="password1" id="id_password1" class="form-control" required
+                               style="background: rgba(255,255,255,0.05); border-color: rgba(229, 9, 20, 0.3); color: #fff; padding: 10px 12px;">
+                        {% if form.password1.errors %}
+                            <div class="alert alert-danger mt-2 mb-0 small">{{ form.password1.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <!-- PASSWORD2 -->
+                    <div class="mb-4">
+                        <label for="id_password2" class="form-label" style="font-weight: 600;">
+                            <i class="fas fa-lock"></i> Подтверждение пароля
+                        </label>
+                        <input type="password" name="password2" id="id_password2" class="form-control" required
+                               style="background: rgba(255,255,255,0.05); border-color: rgba(229, 9, 20, 0.3); color: #fff; padding: 10px 12px;">
+                        {% if form.password2.errors %}
+                            <div class="alert alert-danger mt-2 mb-0 small">{{ form.password2.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <!-- SUBMIT BUTTON -->
+                    <button type="submit" class="btn btn-primary-custom w-100 py-2" style="font-weight: 600; font-size: 1.05rem;">
+                        <i class="fas fa-user-plus"></i> Создать аккаунт
+                    </button>
+
+                    <!-- DIVIDER -->
+                    <div style="text-align: center; margin: 30px 0;">
+                        <span style="color: #808080;">или</span>
+                    </div>
+
+                    <!-- LOGIN LINK -->
+                    <div class="alert alert-info text-center mb-0">
+                        <p style="margin-bottom: 10px;">Уже есть аккаунт?</p>
+                        <a href="{% url 'users:login' %}" class="btn btn-secondary-custom w-100">
+                            <i class="fas fa-sign-in-alt"></i> Войти
+                        </a>
+                    </div>
+                </form>
+            </div>
+
+            <!-- TERMS -->
+            <div style="text-align: center; margin-top: 30px; color: #808080; font-size: 0.85rem;">
+                <p>
+                    Регистрируясь, вы соглашаетесь с нашими
+                    <a href="#" style="color: #e50914; text-decoration: none;">Условиями использования</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .form-control:focus {
+        background: rgba(255,255,255,0.1) !important;
+        border-color: #e50914 !important;
+        box-shadow: 0 0 10px rgba(229, 9, 20, 0.3);
+        color: #fff;
+    }
+
+    .form-control::placeholder {
+        color: rgba(255,255,255,0.5);
+    }
+</style>
+{% endblock %}
+

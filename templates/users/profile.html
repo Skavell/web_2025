@@ -1,0 +1,259 @@
+{% extends 'base.html' %}
+
+{% block title %}Мой профиль - Кинотека{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-5">
+    <div class="row">
+        <!-- ИНФОРМАЦИЯ О ПОЛЬЗОВАТЕЛЕ -->
+        <div class="col-lg-3 mb-4">
+            <div class="widget">
+                <div style="text-align: center; padding: 20px 0;">
+                    {% if user.avatar %}
+                        <img src="{{ user.avatar.url }}" alt="{{ user.username }}"
+                             style="width: 120px; height: 120px; border-radius: 50%; object-fit: cover; margin-bottom: 20px;">
+                    {% else %}
+                        <div style="width: 120px; height: 120px; background: linear-gradient(135deg, #e50914, #f5b800);
+                                    border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px;">
+                            <i class="fas fa-user" style="font-size: 3rem;"></i>
+                        </div>
+                    {% endif %}
+
+                    <h2 style="margin-bottom: 5px;">{{ user.get_full_name|default:user.username }}</h2>
+                    <p style="color: #808080; margin-bottom: 20px;">
+                        <i class="fas fa-user-tag"></i>
+                        {% if user.is_admin %}
+                            Администратор
+                        {% elif user.is_moderator %}
+                            Модератор
+                        {% else %}
+                            Пользователь
+                        {% endif %}
+                    </p>
+
+                    {% if user.bio %}
+                        <p style="color: #ccc; line-height: 1.6; margin-bottom: 20px;">{{ user.bio }}</p>
+                    {% endif %}
+
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'users:profile_edit' %}" class="btn btn-primary-custom">
+                            <i class="fas fa-edit"></i> Редактировать профиль
+                        </a>
+                        <form method="post" action="{% url 'users:logout' %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-secondary-custom w-100">
+                                <i class="fas fa-sign-out-alt"></i> Выход
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <hr style="border-color: rgba(255,255,255,0.1);">
+
+                <div class="widget-item">
+                    <i class="fas fa-envelope widget-rank" style="font-size: 1rem;"></i>
+                    <div class="widget-content">
+                        <div class="widget-name">Email</div>
+                        <div class="widget-meta">{{ user.email }}</div>
+                    </div>
+                </div>
+
+                <div class="widget-item">
+                    <i class="fas fa-calendar widget-rank" style="font-size: 1rem;"></i>
+                    <div class="widget-content">
+                        <div class="widget-name">Дата регистрации</div>
+                        <div class="widget-meta">{{ user.date_joined|date:"d.m.Y" }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ОСНОВНОЙ КОНТЕНТ -->
+        <div class="col-lg-9">
+            <!-- СТАТИСТИКА -->
+            <div class="row g-4 mb-5">
+                <div class="col-md-4">
+                    <div class="widget" style="text-align: center;">
+                        <div style="font-size: 2.5rem; color: #e50914; font-weight: 900; margin-bottom: 10px;">
+                            {{ favorite_films_count }}
+                        </div>
+                        <div style="font-size: 1rem;">В избранном</div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="widget" style="text-align: center;">
+                        <div style="font-size: 2.5rem; color: #f5b800; font-weight: 900; margin-bottom: 10px;">
+                            {{ reviews_count }}
+                        </div>
+                        <div style="font-size: 1rem;">Отзывов написано</div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="widget" style="text-align: center;">
+                        <div style="font-size: 2.5rem; color: #00d4ff; font-weight: 900; margin-bottom: 10px;">
+                            {{ playlists.count }}
+                        </div>
+                        <div style="font-size: 1rem;">Плейлистов создано</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ПЛЕЙЛИСТЫ -->
+            <div class="mb-5">
+                <h2 class="section-title mb-4">
+                    <i class="fas fa-list"></i> Мои плейлисты
+                </h2>
+                {% if playlists %}
+                    <div class="row g-4">
+                        {% for playlist in playlists %}
+                            <div class="col-md-6">
+                                <div class="widget">
+                                    <h4 style="margin-bottom: 10px;">{{ playlist.title }}</h4>
+                                    {% if playlist.description %}
+                                        <p style="color: #ccc; margin-bottom: 15px; font-size: 0.9rem;">
+                                            {{ playlist.description|truncatewords:15 }}
+                                        </p>
+                                    {% endif %}
+                                    <div style="color: #808080; font-size: 0.85rem; margin-bottom: 15px;">
+                                        <i class="fas fa-film"></i> {{ playlist.films.count }} фильм{{ playlist.films.count|pluralize:"ов" }}
+                                    </div>
+                                    <div class="d-grid gap-2 d-sm-flex">
+                                        <a href="#" class="btn btn-primary-custom btn-sm">
+                                            <i class="fas fa-eye"></i> Просмотр
+                                        </a>
+                                        <a href="#" class="btn btn-secondary-custom btn-sm">
+                                            <i class="fas fa-edit"></i> Редактировать
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="alert alert-info">
+                        <i class="fas fa-inbox"></i> У вас пока нет плейлистов.
+                        <a href="#">Создайте свой плейлист</a>
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- ИЗБРАННЫЕ ФИЛЬМЫ -->
+            <div class="mb-5">
+                <h2 class="section-title mb-4">
+                    <i class="fas fa-heart"></i> Избранные фильмы
+                </h2>
+                {% if favorite_films_count > 0 %}
+                    <div class="row g-2">
+                        {% for favorite in user.favorite_films.all %}
+                            <div class="col-6 col-sm-4 col-md-3 col-lg-2">
+                                <div class="film-card">
+                                    <div class="film-poster">
+                                        {% if favorite.film.poster %}
+                                            <img src="{{ favorite.film.poster.url }}" alt="{{ favorite.film.russian_title }}">
+                                        {% else %}
+                                            <img src="https://via.placeholder.com/300x450?text=Нет+постера" alt="No poster">
+                                        {% endif %}
+                                        {% if favorite.film.avg_rating %}
+                                            <div class="film-rating">
+                                                <i class="fas fa-star"></i> {{ favorite.film.avg_rating }}
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                    <div class="film-info">
+                                        <h3 class="film-title">{{ favorite.film.russian_title }}</h3>
+                                        <div class="film-meta">
+                                            {% if favorite.film.release_date %}
+                                                {{ favorite.film.release_date|date:"Y" }}
+                                            {% endif %}
+                                            {% if favorite.film.runtime %}
+                                                • {{ favorite.film.runtime }} мин
+                                            {% endif %}
+                                        </div>
+                                        <div class="film-actions">
+                                            <a href="{% url 'films:film_detail' favorite.film.slug %}" class="btn-primary-custom">
+                                                <i class="fas fa-eye"></i> Подробно
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="alert alert-info">
+                        <i class="fas fa-heart"></i> У вас пока нет избранных фильмов.
+                        <a href="{% url 'films:film_list' %}">Добавьте фильмы в избранное</a>
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- МОИ ОТЗЫВЫ -->
+            <div>
+                <h2 class="section-title mb-4">
+                    <i class="fas fa-comments"></i> Мои отзывы
+                </h2>
+                {% if user_reviews %}
+                    {% for review in user_reviews %}
+                        <div class="review-container" {% if review.is_spam %}style="border-left: 4px solid #dc3545;"{% endif %}>
+                            <div class="review-header">
+                                <div>
+                                    <div class="review-author">
+                                        <a href="{% url 'films:film_detail' review.film.slug %}"
+                                           style="color: #fff; text-decoration: none;">
+                                            {{ review.film.russian_title }}
+                                        </a>
+                                    </div>
+                                    <div class="review-date">
+                                        {{ review.created_at|date:"d.m.Y H:i" }}
+                                    </div>
+                                </div>
+                                <div class="review-rating">
+                                    <i class="fas fa-star"></i> {{ review.rating }}/10
+                                </div>
+                            </div>
+
+                            {% if review.text %}
+                                <p class="review-text">{{ review.text|truncatewords:50 }}</p>
+                            {% endif %}
+
+                            <div class="review-actions">
+                                <a href="{% url 'films:review_edit' review.id %}" class="review-action">
+                                    <i class="fas fa-edit"></i> Редактировать
+                                </a>
+                                <form method="post" action="{% url 'films:review_delete' review.id %}"
+                                      style="display: inline;">
+                                    {% csrf_token %}
+                                    <button type="submit" class="review-action btn-delete-review">
+                                        <i class="fas fa-trash"></i> Удалить
+                                    </button>
+                                </form>
+                                {% if review.is_spam %}
+                                    <span class="review-action" style="color: #dc3545; font-weight: 600;">
+                                        <i class="fas fa-ban"></i> Отмечен как спам
+                                    </span>
+                                {% elif not review.is_moderated %}
+                                    <span class="review-action" style="color: #f5b800;">
+                                        <i class="fas fa-hourglass-half"></i> Ожидает модерации
+                                    </span>
+                                {% endif %}
+                            </div>
+
+                            {% if review.is_spam %}
+                                <div class="alert alert-danger mt-3 mb-0" style="background: rgba(220, 53, 69, 0.1); border-color: #dc3545; color: #ff6b6b; border-radius: 6px;">
+                                    <i class="fas fa-ban"></i> <strong>Этот отзыв отмечен как спам</strong>
+                                    <p style="margin: 8px 0 0 0; font-size: 0.9rem;">Отзыв не отображается на сайте. Вы можете отредактировать его, чтобы отправить на повторную проверку.</p>
+                                </div>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="alert alert-info">
+                        <i class="fas fa-inbox"></i> Вы пока не написали ни одного отзыва.
+                        <a href="{% url 'films:film_list' %}">Посмотрите фильмы и оставьте отзыв</a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,202 @@
+{% extends "base.html" %}
+
+{% block title %}Модерация отзывов - Кинотека{% endblock %}
+
+{% block content %}
+<div class="container-fluid" style="padding: 40px 20px;">
+    <div class="row">
+        <div class="col-12">
+            <!-- Header -->
+            <div style="margin-bottom: 30px;">
+                <h1 style="font-size: 2.5rem; font-weight: 900; margin-bottom: 10px;">
+                    <i class="fas fa-gavel" style="color: #e50914; margin-right: 15px;"></i>Модерация отзывов
+                </h1>
+                <p style="color: #808080; font-size: 1.1rem;">
+                    Всего отзывов на проверке: <strong style="color: #e50914;">{{ pending_count }}</strong>
+                </p>
+            </div>
+
+            <!-- Alert if no reviews -->
+            {% if not reviews %}
+            <div class="alert alert-success" style="background: rgba(40, 167, 69, 0.1); border-color: #28a745; color: #28a745; border-radius: 8px; padding: 20px;">
+                <i class="fas fa-check-circle" style="margin-right: 10px;"></i>
+                <strong>Отлично!</strong> Все отзывы проверены. Новых отзывов на модерацию нет.
+            </div>
+            {% endif %}
+
+            <!-- Reviews List -->
+            <div style="display: grid; gap: 20px;">
+                {% for review in reviews %}
+                <div style="
+                    background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+                    border: 1px solid rgba(229, 9, 20, 0.3);
+                    border-radius: 12px;
+                    padding: 25px;
+                    transition: all 0.3s ease;
+                " onmouseover="this.style.borderColor='#e50914'; this.style.boxShadow='0 10px 30px rgba(229, 9, 20, 0.2)';" onmouseout="this.style.borderColor='rgba(229, 9, 20, 0.3)'; this.style.boxShadow='none';">
+
+                    <!-- Review Header -->
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 15px; flex-wrap: wrap; gap: 15px;">
+                        <div style="flex: 1; min-width: 250px;">
+                            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px;">
+                                {% if review.user.avatar %}
+                                <img src="{{ review.user.avatar.url }}" alt="{{ review.user.username }}" style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover;">
+                                {% else %}
+                                <div style="width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, #e50914, #f5b800); display: flex; align-items: center; justify-content: center; color: white; font-weight: bold;">
+                                    {{ review.user.username|first|upper }}
+                                </div>
+                                {% endif %}
+                                <div>
+                                    <p style="margin: 0; font-weight: 700; color: #fff;">{{ review.user.get_full_name|default:review.user.username }}</p>
+                                    <p style="margin: 0; font-size: 0.85rem; color: #808080;">@{{ review.user.username }}</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div style="text-align: right;">
+                            <p style="margin: 0 0 5px 0; font-size: 0.9rem; color: #808080;">
+                                <i class="fas fa-clock" style="margin-right: 5px;"></i>{{ review.created_at|date:"d.m.Y H:i" }}
+                            </p>
+                            <p style="margin: 0; font-size: 1.2rem; font-weight: 700;">
+                                {% for i in "x"|rjust:review.rating %}
+                                <span style="color: #f5b800;">★</span>
+                                {% endfor %}
+                                <span style="color: #808080;">{{ review.rating }}/10</span>
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Film Info -->
+                    <div style="background: rgba(255,255,255,0.05); border-left: 3px solid #e50914; padding: 12px; border-radius: 6px; margin-bottom: 15px;">
+                        <p style="margin: 0; font-size: 0.9rem; color: #808080;">К фильму:</p>
+                        <p style="margin: 5px 0 0 0; font-size: 1.1rem; font-weight: 700; color: #fff;">
+                            <a href="{% url 'films:film_detail' review.film.slug %}" target="_blank" style="color: #e50914; text-decoration: none;">
+                                {{ review.film.russian_title }}
+                                <i class="fas fa-external-link-alt" style="font-size: 0.8rem; margin-left: 5px;"></i>
+                            </a>
+                        </p>
+                    </div>
+
+                    <!-- Review Text -->
+                    <div style="background: rgba(255,255,255,0.02); padding: 15px; border-radius: 6px; margin-bottom: 20px; border: 1px solid rgba(255,255,255,0.1);">
+                        <p style="margin: 0; color: #ccc; line-height: 1.6; white-space: pre-wrap; word-wrap: break-word;">{{ review.text|default:"[Пустой отзыв]" }}</p>
+                    </div>
+
+                    <!-- Actions -->
+                    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                        <!-- Approve Button -->
+                        <form method="post" action="{% url 'films:review_approve' review.id %}" style="flex: 1; min-width: 150px;">
+                            {% csrf_token %}
+                            <button type="submit" style="
+                                width: 100%;
+                                padding: 12px 20px;
+                                background: linear-gradient(135deg, #28a745, #20c997);
+                                color: white;
+                                border: none;
+                                border-radius: 6px;
+                                font-weight: 700;
+                                font-size: 0.95rem;
+                                cursor: pointer;
+                                transition: all 0.3s ease;
+                                display: flex;
+                                align-items: center;
+                                justify-content: center;
+                                gap: 8px;
+                            " onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 5px 15px rgba(40, 167, 69, 0.4)';" onmouseout="this.style.transform='none'; this.style.boxShadow='none';">
+                                <i class="fas fa-check"></i> Одобрить
+                            </button>
+                        </form>
+
+                        <!-- Mark as Spam Button -->
+                        <form method="post" action="{% url 'films:review_mark_spam' review.id %}" style="flex: 1; min-width: 150px;">
+                            {% csrf_token %}
+                            <button type="submit" style="
+                                width: 100%;
+                                padding: 12px 20px;
+                                background: linear-gradient(135deg, #dc3545, #fd7e14);
+                                color: white;
+                                border: none;
+                                border-radius: 6px;
+                                font-weight: 700;
+                                font-size: 0.95rem;
+                                cursor: pointer;
+                                transition: all 0.3s ease;
+                                display: flex;
+                                align-items: center;
+                                justify-content: center;
+                                gap: 8px;
+                            " onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 5px 15px rgba(220, 53, 69, 0.4)';" onmouseout="this.style.transform='none'; this.style.boxShadow='none';">
+                                <i class="fas fa-ban"></i> Отметить как спам
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Pagination -->
+            {% if is_paginated %}
+            <nav style="margin-top: 40px;">
+                <ul class="pagination" style="justify-content: center;">
+                    {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page=1" style="background: rgba(255,255,255,0.1); border-color: rgba(229, 9, 20, 0.3); color: #fff;">
+                            <i class="fas fa-chevron-left"></i> В начало
+                        </a>
+                    </li>
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.previous_page_number }}" style="background: rgba(255,255,255,0.1); border-color: rgba(229, 9, 20, 0.3); color: #fff;">
+                            <i class="fas fa-arrow-left"></i> Назад
+                        </a>
+                    </li>
+                    {% endif %}
+
+                    {% for num in page_obj.paginator.page_range %}
+                    {% if page_obj.number == num %}
+                    <li class="page-item active">
+                        <span class="page-link" style="background: #e50914; border-color: #e50914; color: #fff;">
+                            {{ num }}
+                        </span>
+                    </li>
+                    {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ num }}" style="background: rgba(255,255,255,0.1); border-color: rgba(229, 9, 20, 0.3); color: #fff;">
+                            {{ num }}
+                        </a>
+                    </li>
+                    {% endif %}
+                    {% endfor %}
+
+                    {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.next_page_number }}" style="background: rgba(255,255,255,0.1); border-color: rgba(229, 9, 20, 0.3); color: #fff;">
+                            Вперед <i class="fas fa-arrow-right"></i>
+                        </a>
+                    </li>
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}" style="background: rgba(255,255,255,0.1); border-color: rgba(229, 9, 20, 0.3); color: #fff;">
+                            В конец <i class="fas fa-chevron-right"></i>
+                        </a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+    .page-link {
+        background: rgba(255,255,255,0.1) !important;
+        border-color: rgba(229, 9, 20, 0.3) !important;
+        color: #fff !important;
+        transition: all 0.3s ease;
+    }
+
+    .page-link:hover {
+        background: rgba(229, 9, 20, 0.2) !important;
+        border-color: #e50914 !important;
+    }
+</style>
+{% endblock %}
+

@@ -1,23 +1,686 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ru">
-    <head>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
-        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-        <title>Кинотека</title>
-    </head>
-    <body>
-        <nav class="navbar navbar-expand-lg navbar-light bg-light">
-            <div class="container-fluid">
-            <a class="navbar-brand" href="{% url 'films:main' %}">Кинотека</a>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Кинотека - Фильмы и рецензии{% endblock %}</title>
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome для иконок -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --primary-color: #e50914;
+            --secondary-color: #221f1f;
+            --accent-color: #f5b800;
+            --text-light: #808080;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #000;
+            color: #fff;
+            overflow-x: hidden;
+        }
+
+        /* NAVBAR */
+        .navbar {
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            border-bottom: 2px solid var(--primary-color);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.5);
+        }
+
+        .navbar-brand {
+            font-weight: 800;
+            font-size: 1.8rem;
+            background: linear-gradient(90deg, var(--primary-color), var(--accent-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-link {
+            color: #fff !important;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .nav-link:hover {
+            color: var(--primary-color) !important;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -5px;
+            left: 0;
+            background-color: var(--primary-color);
+            transition: width 0.3s ease;
+        }
+
+        .nav-link:hover::after {
+            width: 100%;
+        }
+
+        .search-box {
+            background-color: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 20px;
+            padding: 8px 16px;
+            transition: all 0.3s ease;
+        }
+
+        .search-box:focus-within {
+            background-color: rgba(255,255,255,0.15);
+            border-color: var(--primary-color);
+            box-shadow: 0 0 10px rgba(229, 9, 20, 0.3);
+        }
+
+        .search-box input {
+            background: transparent;
+            border: none;
+            color: #fff;
+        }
+
+        .search-box input::placeholder {
+            color: rgba(255,255,255,0.6);
+        }
+
+        .search-box input:focus {
+            outline: none;
+        }
+
+        /* HERO SECTION */
+        .hero {
+            min-height: 30vh;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 30px 20px;
+            text-align: center;
+        }
+
+        .hero h1 {
+            font-size: 2rem;
+            font-weight: 900;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, var(--primary-color), var(--accent-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero p {
+            font-size: 0.95rem;
+            color: var(--text-light);
+            margin-bottom: 15px;
+        }
+
+        /* FILM CARDS */
+        .film-card {
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            border: 1px solid rgba(229, 9, 20, 0.2);
+            border-radius: 8px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+        }
+
+        .film-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--primary-color);
+            box-shadow: 0 10px 20px rgba(229, 9, 20, 0.3);
+        }
+
+        .film-poster {
+            position: relative;
+            width: 100%;
+            padding-bottom: 100%;
+            overflow: hidden;
+            background: linear-gradient(135deg, #333, #555);
+            flex-shrink: 0;
+        }
+
+        .film-poster img {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;       /* растягиваем по ширине, обрезаем лишнее */
+            object-position: top;    /* фиксируем верхнюю часть */
+            transition: transform 0.3s ease;
+        }
+
+        .film-card:hover .film-poster img {
+            transform: scale(1.03);
+        }
+
+        .film-rating {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            background: var(--primary-color);
+            padding: 3px 6px;
+            border-radius: 3px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 3px;
+            font-size: 0.65rem;
+            z-index: 10;
+        }
+
+        .film-info {
+            padding: 5px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+        }
+
+        .film-title {
+            font-size: 1rem;
+            font-weight: 700;
+            margin-bottom: 2px;
+            line-height: 1.1;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .film-meta {
+            font-size: 0.8rem;
+            color: var(--text-light);
+            margin-bottom: 3px;
+            line-height: 1;
+        }
+
+        .film-actions {
+            display: flex;
+            gap: 3px;
+            margin-top: auto;
+        }
+
+        .film-actions a, .film-actions button {
+            flex: 1;
+            padding: 6px;
+            border-radius: 2px;
+            border: none;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            text-align: center;
+            line-height: 1.2;
+        }
+
+        .btn-primary-custom {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary-custom:hover {
+            background-color: #c40812;
+            color: white;
+        }
+
+        .btn-secondary-custom {
+            background-color: rgba(255,255,255,0.1);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .btn-secondary-custom:hover {
+            background-color: rgba(255,255,255,0.2);
+            border-color: var(--primary-color);
+        }
+
+        /* SECTION STYLES */
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 800;
+            margin-bottom: 15px;
+            position: relative;
+            display: inline-block;
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            left: 0;
+            width: 50px;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary-color), var(--accent-color));
+            border-radius: 2px;
+        }
+
+        .section {
+            padding: 20px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .container-fluid {
+            padding-left: 15px;
+            padding-right: 15px;
+        }
+
+        /* WIDGET STYLES */
+        .widget {
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            border-left: 4px solid var(--primary-color);
+            border-radius: 8px;
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+
+        .widget-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .widget-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            transition: all 0.3s ease;
+        }
+
+        .widget-item:hover {
+            padding-left: 10px;
+            color: var(--primary-color);
+        }
+
+        .widget-item:last-child {
+            border-bottom: none;
+        }
+
+        .widget-rank {
+            font-weight: 800;
+            font-size: 1.3rem;
+            color: var(--primary-color);
+            min-width: 40px;
+        }
+
+        .widget-content {
+            flex: 1;
+        }
+
+        .widget-name {
+            font-weight: 600;
+        }
+
+        .widget-meta {
+            font-size: 0.85rem;
+            color: var(--text-light);
+        }
+
+        /* REVIEW SECTION */
+        .review-container {
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            border: 1px solid rgba(229, 9, 20, 0.2);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .review-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 15px;
+        }
+
+        .review-author {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .review-date {
+            font-size: 0.85rem;
+            color: var(--text-light);
+        }
+
+        .review-rating {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            color: var(--accent-color);
+            font-weight: 600;
+        }
+
+        .review-text {
+            line-height: 1.6;
+            color: #ccc;
+            margin-bottom: 15px;
+        }
+
+        .review-actions {
+            display: flex;
+            gap: 10px;
+            font-size: 0.85rem;
+        }
+
+        .review-action {
+            background: none;
+            border: none;
+            color: var(--text-light);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            padding: 0;
+        }
+
+        .review-action:hover {
+            color: var(--primary-color);
+        }
+
+        .btn-delete-review {
+            background: none !important;
+            border: none !important;
+            color: var(--text-light) !important;
+            cursor: pointer !important;
+            transition: all 0.3s ease !important;
+            padding: 0 !important;
+        }
+
+        .btn-delete-review:hover {
+            color: #e50914 !important;
+        }
+
+        /* RATING INPUT */
+        .star-rating {
+            display: flex;
+            gap: 10px;
+            flex-direction: row-reverse;
+            width: fit-content;
+        }
+
+        .star-rating input {
+            display: none;
+        }
+
+        .star-rating label {
+            cursor: pointer;
+            font-size: 2rem;
+            color: rgba(255,255,255,0.2);
+            transition: all 0.2s ease;
+        }
+
+        .star-rating input:checked ~ label,
+        .star-rating label:hover,
+        .star-rating label:hover ~ label {
+            color: var(--accent-color);
+            transform: scale(1.1);
+        }
+
+        /* FILM DETAIL PAGE */
+        .film-detail-poster {
+            max-width: 280px;
+            width: 100%;
+            margin: 0 auto;
+            display: block;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(229, 9, 20, 0.3);
+        }
+
+        .film-detail-container {
+            display: flex;
+        }
+
+        /* FOOTER */
+        footer {
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 100%);
+            border-top: 2px solid var(--primary-color);
+            padding: 40px 0 20px;
+            margin-top: 60px;
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+
+        .footer-section h5 {
+            color: var(--primary-color);
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+
+        .footer-section a {
+            display: block;
+            color: var(--text-light);
+            text-decoration: none;
+            margin-bottom: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .footer-section a:hover {
+            color: var(--primary-color);
+            padding-left: 5px;
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            color: var(--text-light);
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+
+            .section-title {
+                font-size: 1.5rem;
+            }
+
+            .film-card {
+                min-height: 350px;
+            }
+
+            .hero {
+                min-height: 40vh;
+                padding: 40px 20px;
+            }
+        }
+
+        /* ANIMATIONS */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .film-card {
+            animation: fadeInUp 0.5s ease forwards;
+        }
+
+        .film-card:nth-child(1) { animation-delay: 0.1s; }
+        .film-card:nth-child(2) { animation-delay: 0.2s; }
+        .film-card:nth-child(3) { animation-delay: 0.3s; }
+        .film-card:nth-child(4) { animation-delay: 0.4s; }
+        .film-card:nth-child(5) { animation-delay: 0.5s; }
+        .film-card:nth-child(6) { animation-delay: 0.6s; }
+    </style>
+
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- NAVBAR -->
+    <nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="{% url 'films:main' %}">
+                <i class="fas fa-film"></i> КИНОТЕКА
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
             <div class="collapse navbar-collapse" id="navbarNav">
-                <ul class="navbar-nav"><li class="nav-item"><a class="nav-link" href="{% url 'films:film_list' %}">Фильмы</a></li>
-                <li class="nav-item"><a class="nav-link" href="{% url 'people:person_list' %}">Персоны</a></li>
-                <li class="nav-item"><a class="nav-link" href="{% url 'news:news_list' %}">Новости</a></li></ul>
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'films:main' %}">Главная</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'films:film_list' %}">Фильмы</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'news:news_list' %}">Новости</a>
+                    </li>
+                    {% if user.is_authenticated and user.is_admin or user.is_moderator %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'films:reviews_moderation' %}" style="color: #f5b800 !important;">
+                                <i class="fas fa-gavel"></i> Модерация
+                            </a>
+                        </li>
+                    {% endif %}
+                    {% if user.is_authenticated %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'users:profile' %}">
+                                <i class="fas fa-user-circle"></i> {{ user.username }}
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <form method="post" action="{% url 'users:logout' %}" style="display: inline;">
+                                {% csrf_token %}
+                                <button type="submit" class="nav-link" style="background: none; border: none; cursor: pointer; color: inherit;">Выход</button>
+                            </form>
+                        </li>
+                    {% else %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'users:login' %}">Вход</a>
+                        </li>
+                    {% endif %}
+                </ul>
             </div>
+        </div>
+    </nav>
+
+    <!-- MAIN CONTENT -->
+    <main>
+        {% if messages %}
+            <div class="container-fluid mt-3">
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
             </div>
-        </nav>
-        <div class="container mt-4">{% block content %}{% endblock %}</div>
-        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    </body>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- FOOTER -->
+    <footer>
+        <div class="container-fluid">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h5>О нас</h5>
+                    <p style="color: var(--text-light); margin-bottom: 15px;">
+                        Кинотека - ваш путеводитель в мире кино. Откройте для себя новые фильмы и поделитесь своими впечатлениями.
+                    </p>
+                </div>
+                <div class="footer-section">
+                    <h5>Навигация</h5>
+                    <a href="{% url 'films:main' %}">Главная</a>
+                    <a href="{% url 'films:film_list' %}">Фильмы</a>
+                    <a href="{% url 'news:news_list' %}">Новости</a>
+                </div>
+                <div class="footer-section">
+                    <h5>Социальные сети</h5>
+                    <a href="#"><i class="fab fa-facebook"></i> Facebook</a>
+                    <a href="#"><i class="fab fa-twitter"></i> Twitter</a>
+                    <a href="#"><i class="fab fa-instagram"></i> Instagram</a>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 Кинотека. Все права защищены.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // AJAX для избранного
+        document.querySelectorAll('.btn-favorite').forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                e.preventDefault();
+                const url = this.dataset.url;
+                const isFav = this.dataset.favorite === 'true';
+
+                fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                })
+                .then(r => r.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        this.dataset.favorite = data.is_favorite;
+
+                        // Обновляем URL для следующего клика
+                        const slug = url.split('/')[2]; // Извлекаем slug из текущего URL
+                        if (data.is_favorite) {
+                            this.dataset.url = `/film/${slug}/favorite/remove/`;
+                            this.innerHTML = '<i class="fas fa-heart"></i> В избранном';
+                            this.classList.add('btn-primary-custom');
+                            this.classList.remove('btn-secondary-custom');
+                        } else {
+                            this.dataset.url = `/film/${slug}/favorite/add/`;
+                            this.innerHTML = '<i class="far fa-heart"></i> В избранное';
+                            this.classList.remove('btn-primary-custom');
+                            this.classList.add('btn-secondary-custom');
+                        }
+                    }
+                });
+            });
+        });
+
+        // Удаление отзыва
+        document.querySelectorAll('.btn-delete-review').forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                if (confirm('Вы уверены, что хотите удалить этот отзыв?')) {
+                    this.closest('form').submit();
+                }
+            });
+        });
+    </script>
+
+    {% block extra_js %}{% endblock %}
+</body>
 </html>

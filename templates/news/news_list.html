@@ -1,11 +1,106 @@
 {% extends 'base.html' %}
+
+{% block title %}Новости - Кинотека{% endblock %}
+
 {% block content %}
-    <h1>Новости</h1>
-    <ul class='list-group'>
-        {% for n in object_list %}
-            <li class='list-group-item'>
-                <a href='{{ n.get_absolute_url }}'>{{ n.title }}</a>
-            </li>
-        {% endfor %}
-    </ul>
+<div class="container-fluid py-5">
+    <h1 class="section-title mb-5">
+        <i class="fas fa-newspaper"></i> Новости Кинотеки
+    </h1>
+
+    <div class="row">
+        <!-- СПИСОК НОВОСТЕЙ -->
+        <div class="col-lg-8">
+            {% for article in page_obj %}
+                <div class="widget mb-4">
+                    <div class="row g-4 align-items-start">
+                        <div class="col-md-3">
+                            <div style="width: 100%; height: 150px; background: linear-gradient(135deg, #333, #555);
+                                        border-radius: 8px; overflow: hidden;">
+                                <i class="fas fa-newspaper" style="font-size: 4rem; color: rgba(229, 9, 20, 0.5);
+                                        display: flex; align-items: center; justify-content: center; height: 100%;"></i>
+                            </div>
+                        </div>
+                        <div class="col-md-9">
+                            <h3 style="margin-bottom: 10px;">
+                                <a href="{% url 'news:article_detail' article.slug %}"
+                                   style="color: #fff; text-decoration: none; transition: all 0.3s ease;">
+                                    {{ article.title }}
+                                </a>
+                            </h3>
+                            <div style="color: #808080; font-size: 0.9rem; margin-bottom: 15px;">
+                                <i class="fas fa-user"></i> {{ article.author }}
+                                {% if article.published_at %}
+                                    • <i class="fas fa-calendar"></i> {{ article.published_at|date:"d.m.Y H:i" }}
+                                {% endif %}
+                            </div>
+                            <p style="color: #ccc; line-height: 1.6; margin-bottom: 15px;">
+                                {{ article.content|truncatewords:30 }}
+                            </p>
+                            <a href="{% url 'news:article_detail' article.slug %}" class="btn btn-primary-custom btn-sm">
+                                <i class="fas fa-arrow-right"></i> Читать полностью
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            {% empty %}
+                <div class="alert alert-info text-center">
+                    <i class="fas fa-inbox"></i> Новостей пока нет
+                </div>
+            {% endfor %}
+
+            <!-- ПАГИНАЦИЯ -->
+            {% if is_paginated %}
+                <nav aria-label="Page navigation" class="mt-5">
+                    <ul class="pagination justify-content-center">
+                        {% if page_obj.has_previous %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page=1">
+                                    <i class="fas fa-chevron-left"></i> Первая
+                                </a>
+                            </li>
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Назад</a>
+                            </li>
+                        {% endif %}
+
+                        {% for num in page_obj.paginator.page_range %}
+                            {% if page_obj.number == num %}
+                                <li class="page-item active">
+                                    <span class="page-link">{{ num }}</span>
+                                </li>
+                            {% else %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                                </li>
+                            {% endif %}
+                        {% endfor %}
+
+                        {% if page_obj.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.next_page_number }}">Далее</a>
+                            </li>
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}">
+                                    Последняя <i class="fas fa-chevron-right"></i>
+                                </a>
+                            </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+            {% endif %}
+        </div>
+
+        <!-- БОКОВАЯ ПАНЕЛЬ -->
+        <div class="col-lg-4">
+            <div class="widget">
+                <h4 class="widget-title">
+                    <i class="fas fa-fire"></i> Последние новости
+                </h4>
+                <!-- Можно добавить список последних новостей -->
+            </div>
+        </div>
+    </div>
+</div>
 {% endblock %}
+

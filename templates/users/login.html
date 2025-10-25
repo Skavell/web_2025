@@ -1,8 +1,130 @@
 {% extends 'base.html' %}
+
+{% block title %}Вход - Кинотека{% endblock %}
+
 {% block content %}
-    <h1>Вход</h1>
-    <form method='post'>
-        {% csrf_token %}{{ form.as_p }}
-        <button class='btn btn-primary'>Войти</button>
-    </form>
+<div class="container-fluid py-5">
+    <div class="row justify-content-center align-items-center" style="min-height: 60vh;">
+        <div class="col-lg-5">
+            <div class="widget">
+                <div style="text-align: center; margin-bottom: 40px;">
+                    <h1 style="font-size: 2.5rem; font-weight: 900; background: linear-gradient(90deg, #e50914, #f5b800);
+                               -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+                               margin-bottom: 10px;">
+                        КИНОТЕКА
+                    </h1>
+                    <p style="color: #808080; font-size: 1.1rem;">Добро пожаловать обратно</p>
+                </div>
+
+                <form method="post" novalidate>
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger mb-4">
+                            <i class="fas fa-exclamation-circle"></i>
+                            {% for error in form.non_field_errors %}
+                                <p style="margin: 0;">{{ error }}</p>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+
+                    <!-- USERNAME -->
+                    <div class="mb-4">
+                        <label for="id_username" class="form-label" style="font-weight: 600;">
+                            <i class="fas fa-user"></i> Имя пользователя
+                        </label>
+                        <input type="text" name="username" id="id_username" class="form-control"
+                               placeholder="Введите ваше имя" required autofocus
+                               style="background: rgba(255,255,255,0.05); border-color: rgba(229, 9, 20, 0.3); color: #fff; padding: 12px 15px;">
+                        {% if form.username.errors %}
+                            <div class="alert alert-danger mt-2 mb-0">
+                                {{ form.username.errors }}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- PASSWORD -->
+                    <div class="mb-4">
+                        <label for="id_password" class="form-label" style="font-weight: 600;">
+                            <i class="fas fa-lock"></i> Пароль
+                        </label>
+                        <input type="password" name="password" id="id_password" class="form-control"
+                               placeholder="Введите ваш пароль" required
+                               style="background: rgba(255,255,255,0.05); border-color: rgba(229, 9, 20, 0.3); color: #fff; padding: 12px 15px;">
+                        {% if form.password.errors %}
+                            <div class="alert alert-danger mt-2 mb-0">
+                                {{ form.password.errors }}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- REMEMBER ME -->
+                    <div class="mb-4 form-check">
+                        <input type="checkbox" name="remember_me" id="id_remember_me" class="form-check-input"
+                               style="cursor: pointer;">
+                        <label class="form-check-label" for="id_remember_me" style="cursor: pointer;">
+                            Запомнить меня
+                        </label>
+                    </div>
+
+                    <!-- SUBMIT BUTTON -->
+                    <button type="submit" class="btn btn-primary-custom w-100 py-2" style="font-weight: 600; font-size: 1.05rem;">
+                        <i class="fas fa-sign-in-alt"></i> Войти
+                    </button>
+
+                    <!-- DIVIDER -->
+                    <div style="text-align: center; margin: 30px 0;">
+                        <span style="color: #808080;">или</span>
+                    </div>
+
+                    <!-- REGISTRATION LINK -->
+                    <div class="alert alert-info text-center mb-0">
+                        <p style="margin-bottom: 10px;">Нет аккаунта?</p>
+                        <a href="{% url 'users:register' %}" class="btn w-100">
+                            <i class="fas fa-user-plus"></i> Зарегистрироваться
+                        </a>
+                    </div>
+                </form>
+
+                <!-- HELP TEXT -->
+                <div style="text-align: center; margin-top: 30px;">
+                    <p style="color: #808080; font-size: 0.9rem;">
+                        <a href="#" style="color: #e50914; text-decoration: none;">
+                            Забыли пароль?
+                        </a>
+                    </p>
+                </div>
+            </div>
+
+            <!-- FEATURES -->
+            <div style="text-align: center; margin-top: 40px; color: #808080;">
+                <p>
+                    <i class="fas fa-check" style="color: #e50914; margin-right: 10px;"></i>
+                    Смотрите любимые фильмы
+                </p>
+                <p>
+                    <i class="fas fa-check" style="color: #e50914; margin-right: 10px;"></i>
+                    Оставляйте отзывы и оценки
+                </p>
+                <p>
+                    <i class="fas fa-check" style="color: #e50914; margin-right: 10px;"></i>
+                    Создавайте персональные плейлисты
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .form-control:focus {
+        background: rgba(255,255,255,0.1) !important;
+        border-color: #e50914 !important;
+        box-shadow: 0 0 10px rgba(229, 9, 20, 0.3);
+        color: #fff;
+    }
+
+    .form-control::placeholder {
+        color: rgba(255,255,255,0.5);
+    }
+</style>
 {% endblock %}

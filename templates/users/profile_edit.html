@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+
+{% block title %}Редактирование профиля - Кинотека{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="widget">
+                <div style="text-align: center; margin-bottom: 40px;">
+                    <h1 style="font-size: 2rem; font-weight: 900; background: linear-gradient(90deg, #e50914, #f5b800);
+                               -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+                               margin-bottom: 10px;">
+                        Редактирование профиля
+                    </h1>
+                    <p style="color: #808080; font-size: 0.95rem;">Обновите информацию о себе</p>
+                </div>
+
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                            <i class="fas fa-check-circle"></i> {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+
+                <form method="post" enctype="multipart/form-data" novalidate>
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger mb-4">
+                            <i class="fas fa-exclamation-circle"></i>
+                            {% for error in form.non_field_errors %}
+                                <p style="margin: 0;">{{ error }}</p>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+
+                    <!-- CURRENT AVATAR -->
+                    {% if object.avatar %}
+                        <div class="mb-4" style="text-align: center;">
+                            <p style="color: #808080; font-size: 0.9rem; margin-bottom: 10px;">Текущий аватар:</p>
+                            <img src="{{ object.avatar.url }}" alt="{{ object.username }}"
+                                 style="width: 120px; height: 120px; border-radius: 50%; object-fit: cover; border: 3px solid #e50914;">
+                        </div>
+                    {% endif %}
+
+                    <!-- FIRST NAME -->
+                    <div class="mb-3">
+                        <label for="{{ form.first_name.id_for_label }}" class="form-label" style="font-weight: 600;">
+                            <i class="fas fa-user"></i> {{ form.first_name.label }}
+                        </label>
+                        {{ form.first_name }}
+                        {% if form.first_name.errors %}
+                            <div class="alert alert-danger mt-2 mb-0 small">{{ form.first_name.errors }}</div>
+                        {% endif %}
+                        <small class="text-muted">Необязательное поле</small>
+                    </div>
+
+                    <!-- LAST NAME -->
+                    <div class="mb-3">
+                        <label for="{{ form.last_name.id_for_label }}" class="form-label" style="font-weight: 600;">
+                            <i class="fas fa-user"></i> {{ form.last_name.label }}
+                        </label>
+                        {{ form.last_name }}
+                        {% if form.last_name.errors %}
+                            <div class="alert alert-danger mt-2 mb-0 small">{{ form.last_name.errors }}</div>
+                        {% endif %}
+                        <small class="text-muted">Необязательное поле</small>
+                    </div>
+
+                    <!-- EMAIL -->
+                    <div class="mb-3">
+                        <label for="{{ form.email.id_for_label }}" class="form-label" style="font-weight: 600;">
+                            <i class="fas fa-envelope"></i> {{ form.email.label }}
+                        </label>
+                        {{ form.email }}
+                        {% if form.email.errors %}
+                            <div class="alert alert-danger mt-2 mb-0 small">{{ form.email.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <!-- BIO -->
+                    <div class="mb-3">
+                        <label for="{{ form.bio.id_for_label }}" class="form-label" style="font-weight: 600;">
+                            <i class="fas fa-align-left"></i> {{ form.bio.label }}
+                        </label>
+                        {{ form.bio }}
+                        {% if form.bio.errors %}
+                            <div class="alert alert-danger mt-2 mb-0 small">{{ form.bio.errors }}</div>
+                        {% endif %}
+                        <small class="text-muted">Расскажите немного о себе (до 500 символов)</small>
+                    </div>
+
+                    <!-- AVATAR UPLOAD -->
+                    <div class="mb-4">
+                        <label for="{{ form.avatar.id_for_label }}" class="form-label" style="font-weight: 600;">
+                            <i class="fas fa-image"></i> {{ form.avatar.label }}
+                        </label>
+                        {{ form.avatar }}
+                        {% if form.avatar.errors %}
+                            <div class="alert alert-danger mt-2 mb-0 small">{{ form.avatar.errors }}</div>
+                        {% endif %}
+                        <small class="text-muted">Поддерживаемые форматы: JPG, PNG, GIF (макс. 5 МБ)</small>
+                    </div>
+
+                    <!-- BUTTONS -->
+                    <div class="d-grid gap-2 d-sm-flex">
+                        <button type="submit" class="btn btn-primary-custom py-2" style="font-weight: 600; font-size: 1rem;">
+                            <i class="fas fa-save"></i> Сохранить изменения
+                        </button>
+                        <a href="{% url 'users:profile' %}" class="btn btn-secondary-custom py-2" style="font-weight: 600; font-size: 1rem;">
+                            <i class="fas fa-arrow-left"></i> Назад к профилю
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

@@ -1,73 +1,166 @@
 {% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Кинотека - Главная{% endblock %}
+
 {% block content %}
-<div class="row">
-  <!-- Левая часть -->
-  <div class="col-md-8">
-    <h1 class="mb-4">Главная</h1>
-
-    <!-- Топ по рецензиям -->
-    <section class="mb-5">
-      <h3 class="mb-3">Топ по рецензиям</h3>
-      <div class="list-group">
-        {% for film in top_by_reviews %}
-          <div class="list-group-item d-flex align-items-center">
-            {% if film.poster %}
-              <img src="{{ film.poster.url }}" alt="{{ film.russian_title }}"
-                   class="me-3 rounded"
-                   style="width:80px; height:120px; object-fit:cover;">
-            {% else %}
-              <img src="/static/img/no-poster.png" alt="Нет постера"
-                   class="me-3 rounded"
-                   style="width:80px; height:120px; object-fit:cover;">
-            {% endif %}
-
-            <div class="flex-grow-1">
-              <h5 class="mb-1">
-                <a href="{{ film.get_absolute_url }}" class="text-decoration-none text-dark">
-                  {{ film.russian_title }}
-                </a>
-              </h5>
-              <p class="mb-1 text-muted small">
-                {{ film.release_date }}{% if film.genres.all %} •
-                {{ film.genres.all|join:", " }}{% endif %}
-              </p>
-            </div>
-
-            <span class="badge bg-primary rounded-pill ms-auto">
-              {{ film.num_reviews }}
-            </span>
-          </div>
-        {% endfor %}
-      </div>
-    </section>
-  </div>
-
-  <!-- Правая часть -->
-  <div class="col-md-4">
-    <div class="sticky-top" style="top: 80px;"> <!-- Фиксируем блок при скролле -->
-      <h3 class="mb-3">Предстоящие релизы</h3>
-      <div class="list-group small">
-        {% for film in upcoming %}
-          <div class="list-group-item d-flex align-items-center">
-            {% if film.poster %}
-              <img src="{{ film.poster.url }}" alt="{{ film.russian_title }}"
-                   class="me-3 rounded"
-                   style="width:50px; height:75px; object-fit:cover;">
-            {% else %}
-              <img src="/static/img/no-poster.png" alt="Нет постера"
-                   class="me-3 rounded"
-                   style="width:50px; height:75px; object-fit:cover;">
-            {% endif %}
-            <div>
-              <a href="{{ film.get_absolute_url }}" class="text-decoration-none text-dark">
-                <strong>{{ film.russian_title }}</strong>
-              </a><br>
-              <small class="text-muted">{{ film.release_date }}</small>
-            </div>
-          </div>
-        {% endfor %}
-      </div>
+<!-- HERO SECTION -->
+<section class="hero">
+    <div>
+        <h1>🎬 ОТКРОЙТЕ МИР КИНО</h1>
+        <p>Лучшие фильмы, свежие отзывы, интересные рекомендации</p>
+        <a href="{% url 'films:film_list' %}" class="btn btn-primary-custom btn-lg">
+            <i class="fas fa-search"></i> Искать фильмы
+        </a>
     </div>
-  </div>
+</section>
+
+<div class="container-fluid py-2">
+    <!-- ТОП ПО РЕЙТИНГУ -->
+    <section class="section">
+        <h2 class="section-title">
+            <i class="fas fa-star"></i> Топ по рейтингу
+        </h2>
+        <div class="row g-2 mt-4">
+            {% for film in top_by_rating %}
+                <div class="col-6 col-sm-4 col-md-3 col-lg-2">
+                    <div class="film-card">
+                        <div class="film-poster">
+                            {% if film.poster %}
+                                <img src="{{ film.poster.url }}" alt="{{ film.russian_title }}">
+                            {% else %}
+                                <img src="https://via.placeholder.com/300x450?text=Нет+постера" alt="No poster">
+                            {% endif %}
+                            {% if film.avg_rating %}
+                                <div class="film-rating">
+                                    <i class="fas fa-star"></i> {{ film.avg_rating }}
+                                </div>
+                            {% endif %}
+                            {% if film.id in favorite_film_ids %}
+                                <div style="position: absolute; top: 8px; left: 8px; background: rgba(229, 9, 20, 0.9); color: #fff; width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; z-index: 5; font-size: 1.1rem;">
+                                    <i class="fas fa-heart"></i>
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div class="film-info">
+                            <h3 class="film-title">{{ film.russian_title }}</h3>
+                            <div class="film-meta">
+                                {% if film.release_date %}
+                                    {{ film.release_date|date:"Y" }}
+                                {% endif %}
+                                {% if film.runtime %}
+                                    • {{ film.runtime }} мин
+                                {% endif %}
+                            </div>
+                            <div class="film-actions">
+                                <a href="{% url 'films:film_detail' film.slug %}" class="btn-primary-custom">
+                                    <i class="fas fa-eye"></i> Подробно
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% empty %}
+                <div class="col-12">
+                    <p class="text-center text-muted">Нет фильмов с рейтингом</p>
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <!-- ТОП ПО ИЗБРАННОМУ (НОВЫЙ ВИДЖЕТ) -->
+    <section class="section">
+        <h2 class="section-title">
+            <i class="fas fa-heart"></i> Популярные в избранном
+        </h2>
+        <div class="row g-2 mt-4">
+            {% for film in top_favorites %}
+                <div class="col-6 col-sm-4 col-md-3 col-lg-2">
+                    <div class="film-card">
+                        <div class="film-poster">
+                            {% if film.poster %}
+                                <img src="{{ film.poster.url }}" alt="{{ film.russian_title }}">
+                            {% else %}
+                                <img src="https://via.placeholder.com/300x450?text=Нет+постера" alt="No poster">
+                            {% endif %}
+                            <div class="film-rating" style="background: #f5b800; color: #000;">
+                                <i class="fas fa-heart"></i> {{ film.favorites_count }}
+                            </div>
+                        </div>
+                        <div class="film-info">
+                            <h3 class="film-title">{{ film.russian_title }}</h3>
+                            <div class="film-meta">
+                                {% if film.release_date %}
+                                    {{ film.release_date|date:"Y" }}
+                                {% endif %}
+                                {% if film.runtime %}
+                                    • {{ film.runtime }} мин
+                                {% endif %}
+                            </div>
+                            <div class="film-actions">
+                                <a href="{% url 'films:film_detail' film.slug %}" class="btn-primary-custom">
+                                    <i class="fas fa-eye"></i> Просмотр
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% empty %}
+                <div class="col-12">
+                    <p class="text-center text-muted">Нет популярных фильмов</p>
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <!-- ПРЕДСТОЯЩИЕ РЕЛИЗЫ -->
+    <section class="section">
+        <h2 class="section-title">
+            <i class="fas fa-calendar-alt"></i> Скоро в кинотеке
+        </h2>
+        <div class="row g-2 mt-4">
+            {% for film in upcoming %}
+                <div class="col-5 col-sm-4 col-md-3 col-lg-2">
+                    <div class="film-card">
+                        <div class="film-poster">
+                            {% if film.poster %}
+                                <img src="{{ film.poster.url }}" alt="{{ film.russian_title }}">
+                            {% else %}
+                                <img src="https://via.placeholder.com/300x450?text=Нет+постера" alt="No poster">
+                            {% endif %}
+                            {% if film.release_date %}
+                                <div class="film-rating" style="background: #00d4ff; color: #000; bottom: 10px; top: auto;">
+                                    {{ film.release_date|date:"d.m.Y" }}
+                                </div>
+                            {% endif %}
+                            {% if film.id in favorite_film_ids %}
+                                <div style="position: absolute; top: 8px; left: 8px; background: rgba(229, 9, 20, 0.9); color: #fff; width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; z-index: 5; font-size: 1.1rem;">
+                                    <i class="fas fa-heart"></i>
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div class="film-info">
+                            <h3 class="film-title">{{ film.russian_title }}</h3>
+                            <div class="film-meta">
+                                {{ film.release_date|date:"Y" }}
+                                {% if film.runtime %}
+                                    • {{ film.runtime }} мин
+                                {% endif %}
+                            </div>
+                            <div class="film-actions">
+                                <a href="{% url 'films:film_detail' film.slug %}" class="btn-primary-custom">
+                                    <i class="fas fa-eye"></i> Просмотр
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% empty %}
+                <div class="col-12">
+                    <p class="text-center text-muted">Нет предстоящих релизов</p>
+                </div>
+            {% endfor %}
+        </div>
+    </section>
 </div>
 {% endblock %}

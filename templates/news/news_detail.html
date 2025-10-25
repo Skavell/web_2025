@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ object.title }} - Новости Кинотеки{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <!-- ЗАГОЛОВОК -->
+            <div class="mb-5">
+                <h1 style="font-size: 2.5rem; font-weight: 900; margin-bottom: 20px;">
+                    {{ object.title }}
+                </h1>
+                <div style="display: flex; gap: 30px; align-items: center; color: #808080; font-size: 0.95rem;">
+                    <span>
+                        <i class="fas fa-user"></i> {{ object.author }}
+                    </span>
+                    {% if object.published_at %}
+                        <span>
+                            <i class="fas fa-calendar"></i> {{ object.published_at|date:"d F Y, H:i" }}
+                        </span>
+                    {% endif %}
+                </div>
+                <hr style="border-color: rgba(229, 9, 20, 0.2); margin: 30px 0;">
+            </div>
+
+            <!-- СОДЕРЖАНИЕ -->
+            <div style="line-height: 1.8; font-size: 1.05rem; color: #ccc;">
+                {% autoescape off %}
+                    {{ object.content }}
+                {% endautoescape %}
+            </div>
+
+            <!-- КНОПКИ НАВИГАЦИИ -->
+            <div class="d-grid gap-2 d-sm-flex justify-content-sm-between mt-5">
+                <a href="{% url 'news:news_list' %}" class="btn btn-secondary-custom btn-lg">
+                    <i class="fas fa-arrow-left"></i> Вернуться к новостям
+                </a>
+                <a href="{% url 'films:main' %}" class="btn btn-primary-custom btn-lg">
+                    <i class="fas fa-film"></i> На главную
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
